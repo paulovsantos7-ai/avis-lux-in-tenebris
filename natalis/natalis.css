@@ -9,3 +9,6 @@ body.manha #veu::before,body.fim::after{content:"";position:fixed;inset:0;pointe
 body.manha #veu::before{background:linear-gradient(rgba(232,238,235,.62),rgba(232,238,235,0) 15%,rgba(232,238,235,0) 84%,rgba(232,238,235,.6))}
 body.fim::after{background:linear-gradient(90deg,rgba(236,241,238,.94),rgba(236,241,238,.86) 27%,rgba(236,241,238,0) 52%)}
 @media(max-width:760px) and (max-aspect-ratio:6/5){body.fim::after{background:linear-gradient(rgba(236,241,238,0) 40%,rgba(236,241,238,.92) 56%)}}
+/* névoa atrás das frases sobre a mata clara */
+body.manha:not(.fim) #fala::before{content:"";position:absolute;z-index:-1;inset:-46px -80px -46px -60px;pointer-events:none;background:radial-gradient(closest-side,rgba(232,238,235,.9),rgba(232,238,235,.72) 45%,rgba(232,238,235,0))}
+@media(max-width:760px){body.manha:not(.fim) #fala::before{inset:-30px -40px}}
