@@ -12,8 +12,8 @@ const E = { ato: 0, t: 0, achado: 0, dormindo: true, poleiro: M.poleiros[1] ?? M
 const P = { x: innerWidth * .74, y: innerHeight * .4, usado: false, baixo: false, t: -9, sobre: 0, reversos: 0, dir: 0, afago: 0, desde: 0, moveu: 0 };
 const depois = (s, f) => E.fazer.push({ em: M.U.t.value + s, f, ato: E.ato });
 const dizer = (h, p = '') => { fala.classList.add('some'); setTimeout(() => { fala.querySelector('h1').textContent = h; fala.querySelector('p').textContent = p; $('#fecho').hidden = E.ato !== 3; if (h) fala.classList.remove('some'); }, 650); };
-const TOMADAS = { sono: [[.55, .62, 5.4], [-.1, .42, 0], 29], olho: [[.42, .52, 1.75], [.02, .47, 0], 24], gesto: [[.25, .85, 4.7], [.1, .42, 0], 30], lado: [[-.55, .7, 3.9], [.05, .42, 0], 30], voo: [[.3, 1.25, 7], [.1, .72, 0], 33], lux: [[1.5, .42, 5.1], [.1, .72, 0], 34] };
-const tomada = (n, w, corta) => M.tomada(...TOMADAS[n], w, corta), largo = () => innerWidth > 760;
+const TOMADAS = { sono: [[.75, .95, 7.4], [-.1, .5, 0], 29], olho: [[.5, .56, 2.15], [.02, .47, 0], 25], gesto: [[.4, 1.2, 6.9], [.2, .58, 0], 30], lado: [[-.75, .95, 5.3], [.05, .5, 0], 30], voo: [[.4, 1.7, 8.6], [.1, .8, 0], 33], lux: [[2.1, .75, 7], [.1, .95, 0], 34] };
+const tomada = (n, w, corta) => { M.O.segue = n === 'sono' ? 0 : 1; M.reconciliar(); M.tomada(...TOMADAS[n], w, corta); }, largo = () => innerWidth > 760;
 const enquadrar = () => { if (E.aberto) return largo() ? M.desviar(-.17, 0) : M.desviar(0, -.22); E.ato === 1 || E.ato === 3 ? M.desviar(largo() ? .15 : 0, largo() ? 0 : E.ato === 3 ? -.29 : -.17) : M.desviar(0, 0); };
 
 function ir(a) {
@@ -28,7 +28,7 @@ const acorda = () => { E.dormindo = false; robin.acorda(); robin.muda('LOOK_AT')
 
 // as quatro direções fixas do AVIS
 const DIR = ['conversa', 'prompts', 'operacao', 'agenda'], nomes = { conversa: 'Conversa', prompts: 'Prompts', operacao: 'Operação', agenda: 'Agenda' };
-function abreRoda(v, foco) { roda.hidden = !v; E.roda = v; E.mira = -1; if (v) { dica.classList.remove('vista'); robin.acorda(); E.passo = Math.max(E.passo, 3); som.toque(); if (foco) roda.children[0].focus(); } }
+function abreRoda(v, foco) { roda.hidden = !v; E.roda = v; E.mira = -1; if (v) { dica.classList.remove('vista'); robin.acorda(); E.passo = Math.max(E.passo, 4); som.toque(); if (foco) roda.children[0].focus(); } }
 function acender(v) { if (E.acesos.has(v)) return; E.acesos.add(v); const i = DIR.indexOf(v), b = M.brasas[i]; b.userData.aceso = true; b.position.copy(E.aberto && largo() ? M.noVidro(.72, .5, 2.6) : M.luzPos); roda.children[i].classList.add('feito'); if (E.ato === 2) M.auroraAlvo = .1 + E.acesos.size * .05; document.querySelector('[data-a="2"]').style.setProperty('--k', E.acesos.size / 4); som.broto(i); }
 function abrir(v) { abreRoda(false); E.aberto = v; B.classList.add('painel'); $('#ptitulo').textContent = nomes[v]; painel.hidden = true; void painel.offsetWidth; painel.hidden = false; const { sobre } = vozes[v]($('#corpo'), api); painel.querySelector('.sobre').textContent = sobre; painel.scrollTop = 0; tomada('lado', 1.5); enquadrar(); $('#ptitulo').focus({ preventScroll: true }); som.roçar(); }
 function fechar(mudo) { if (!E.aberto) return; E.aberto = null; painel.hidden = true; B.classList.remove('painel'); enquadrar(); if (mudo) return; tomada(E.ato === 3 ? 'lux' : 'gesto', 1.3); E.passoT = 0; ave.focus({ preventScroll: true }); }
@@ -41,26 +41,31 @@ robin.aoBicar = n => { const q = M.naTela(robin.bico.getWorldPosition(new V())),
 robin.circuito = () => ({ pontos: (E.aberto ? [[-.35, .8, .5], [-.5, 1.05, -.9], [.5, 1.3, -1.7], [1.3, 1.1, -.7], [.9, .85, .5]] : [[-1.7, 1.25, .5], [-2.2, 1.5, -2.6], [.6, 1.9, -4.2], [2.7, 1.35, -1.9], [1.7, 1.05, .8]]).map(p => new V(...p)) }); robin.ocupado = () => E.ato !== 3 || !!E.aberto || E.roda || M.U.t.value - P.t < 6;
 
 // ponteiro
-const sobreAve = () => { const c = M.naTela(robin.centro), k = innerHeight * .17; return Math.hypot((P.x - c.x), (P.y - c.y)) / k; };
+const nada = e => e.preventDefault(), sobreAve = () => { const c = M.naTela(robin.centro), k = Math.max(48, .43 * M.porUnidade(M.cam.position.distanceTo(robin.centro))); return Math.hypot((P.x - c.x), (P.y - c.y)) / k; };
 const move = e => { const dx = e.clientX - P.x; P.x = e.clientX; P.y = e.clientY - (e.pointerType === 'touch' && !E.roda && !P.segurou ? 34 : 0); P.usado = true; P.t = M.U.t.value; P.moveu += Math.abs(dx); if (P.baixo) P.andou += Math.hypot(e.movementX || dx, e.movementY || 0);
-  if (Math.abs(dx) > 1.5 && sobreAve() < 1.05) { const d = Math.sign(dx); if (P.dir && d !== P.dir) { P.reversos++; P.desde = M.U.t.value; } P.dir = d; } robin.ocio = E.dormindo ? robin.ocio : 0; };
-const tela = $('#tela'); addEventListener('pointermove', move, { passive: true });
-tela.addEventListener('pointerdown', e => { B.classList.toggle('toque', e.pointerType === 'touch'); move(e); P.baixo = true; P.andou = 0; P.desceu = M.U.t.value; P.segurou = false; P.tinhaRoda = E.roda; tela.setPointerCapture(e.pointerId); });
-addEventListener('pointerup', e => { if (!P.baixo) return; P.baixo = false; if (E.roda) { if (E.mira >= 0) return abrir(DIR[E.mira]); if (P.tinhaRoda) abreRoda(false); return; } if (E.ato > 1 && !E.aberto && P.andou < 12 && sobreAve() < 1.1) abreRoda(true); else if (E.aberto && P.andou < 8 && e.target === tela) fechar(); });
-addEventListener('pointercancel', () => P.baixo = false); tela.addEventListener('contextmenu', e => { e.preventDefault(); if (E.ato > 1 && !E.aberto) abreRoda(true); });
+  if (!P.orbita && Math.abs(dx) > 1.5 && sobreAve() < 1.05) { const d = Math.sign(dx); if (P.dir && d !== P.dir) { P.reversos++; P.desde = M.U.t.value; } P.dir = d; } robin.ocio = E.dormindo ? robin.ocio : 0; };
+const tela = $('#tela'), dedos = new Map(), orbita = v => { P.orbita = M.O.mao = v; };
+addEventListener('pointermove', e => { const a = dedos.get(e.pointerId); if (a) { const dx = e.clientX - a.x, dy = e.clientY - a.y; if (dedos.size > 1) { const b = [...dedos].find(([i]) => i !== e.pointerId)[1], d0 = Math.hypot(a.x - b.x, a.y - b.y); a.x = e.clientX; a.y = e.clientY; M.aproximar(lim(d0 / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)), .8, 1.25)); M.girar(dx / 2, dy / 2); return; } a.x = e.clientX; a.y = e.clientY;
+  if (P.orbita) { M.girar(dx, dy); P.andou += Math.hypot(dx, dy); P.rodou = (P.rodou ?? 0) + Math.abs(dx) / Math.min(innerWidth, 1100); if (P.rodou > .14) avanca(2); if (e.pointerType === 'touch') return; } } move(e); }, { passive: true });
+tela.addEventListener('wheel', e => { e.preventDefault(); M.aproximar(Math.exp(lim(e.deltaY, -90, 90) * .0016)); }, { passive: false }); for (const n of ['gesturestart', 'gesturechange']) addEventListener(n, nada);
+tela.addEventListener('pointerdown', e => { B.classList.toggle('toque', e.pointerType === 'touch'); dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); tela.setPointerCapture(e.pointerId); if (dedos.size > 1) { P.baixo = false; orbita(true); return; } const luzX = P.x, luzY = P.y; move(e); if (!E.roda && sobreAve() > 1.25 && !(E.ato === 1 && e.pointerType === 'touch')) { orbita(true); if (e.pointerType === 'touch') { P.toqueX = P.x; P.toqueY = P.y; P.x = luzX; P.y = luzY; } } P.baixo = true; P.andou = 0; P.desceu = M.U.t.value; P.segurou = false; P.tinhaRoda = E.roda; tela.setPointerCapture(e.pointerId); });
+const solta = e => { dedos.delete(e.pointerId); if (!dedos.size) orbita(false); };
+addEventListener('pointerup', e => { const girava = P.orbita; solta(e); if (!P.baixo) return; P.baixo = false; if (girava && P.andou < 10 && e.pointerType === 'touch') { P.x = P.toqueX; P.y = P.toqueY; P.t = M.U.t.value; } if (girava && P.andou >= 10) return; if (E.roda) { if (E.mira >= 0) return abrir(DIR[E.mira]); if (P.tinhaRoda) abreRoda(false); return; } if (E.ato > 1 && !E.aberto && P.andou < 12 && sobreAve() < 1.1) abreRoda(true); else if (E.aberto && P.andou < 8 && e.target === tela) fechar(); });
+addEventListener('pointercancel', e => { solta(e); P.baixo = false; }); tela.addEventListener('contextmenu', e => { e.preventDefault(); if (E.ato > 1 && !E.aberto) abreRoda(true); });
 tela.addEventListener('dblclick', () => { if (E.ato > 1 && !E.roda && !E.aberto && sobreAve() > 1.2) { const x = P.x / innerWidth, y = lim(P.y / innerHeight + .2, .3, .9); robin.bicarTela(() => M.noVidro(x, y, 2.5)); } });
 ave.onclick = () => E.ato === 1 ? ir(2) : E.aberto ? fechar() : abreRoda(!E.roda, true);
 roda.onclick = e => { const b = e.target.closest('button'); if (b) abrir(b.dataset.v); }; $('#fechar').onclick = () => fechar(); $('#denovo').onclick = () => ir(1); $('#atos').onclick = e => { const a = +e.target.dataset.a; if (a) ir(a); };
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (E.roda) { abreRoda(false); ave.focus(); } else fechar(); } const i = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key); if (i >= 0 && E.roda) { e.preventDefault(); roda.children[i].focus(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (E.roda) { abreRoda(false); ave.focus(); } else fechar(); } const i = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].indexOf(e.key); if (i >= 0 && E.roda) { e.preventDefault(); roda.children[i].focus(); } else if (e.target.tagName !== 'INPUT') { if (i >= 0) { e.preventDefault(); M.girar([0, -46, 0, 46][i], [34, 0, -34, 0][i]); } if (e.key === '+' || e.key === '=') M.aproximar(.9); if (e.key === '-') M.aproximar(1.11); } });
 $('#som').onclick = () => { som.ligado ? som.desligar() : som.ligar(); $('#som').setAttribute('aria-pressed', som.ligado); $('#som').textContent = som.ligado ? 'Desligar o som' : 'Ligar o som'; }; som.unir(M); addEventListener('resize', enquadrar);
 
 // tutorial implícito: uma segunda luz faz o gesto ao lado do Robin até o visitante repeti-lo
 const LICOES = [
   { d: 'Leve a luz para outro ponto do galho', g: (t, c) => { const k = t % 3.4 / 2.4, s = lim(k, 0, 1), a = s * s * (3 - 2 * s); return [c.x + .35 + a * 1.05, c.y + .28 + Math.sin(a * 3.1) * .22, .6, lim(k < 1 ? k * 5 : 6 - k * 5, 0, 1)]; } },
   { d: 'Faça carinho: passe a luz no peito dele', g: (t, c) => [c.x + Math.sin(t * 3.6) * .27, c.y - .02 + Math.cos(t * 7.2) * .02, .62, .9] },
+  { d: 'Arraste o vazio para dar a volta', g: (t, c) => { const a = lim(t % 3.6 / 2.6, 0, 1), s = a * a * (3 - 2 * a); return [c.x + 1.15 - s * 2.3, c.y + .62 + Math.sin(s * 3.14) * .2, .3, lim(a < 1 ? a * 6 : 6 - (t % 3.6) * 1.66, 0, 1)]; } },
   { d: 'Segure sobre ele', g: (t, c) => { const k = t % 2.6; return [c.x + .02, c.y, .62, k < 1.7 ? .35 + k * .6 : lim(1.35 - (k - 1.7) * 3, 0, 1), 1 + (k < 1.7 ? k * .75 : 1.3 + (k - 1.7) * 2)]; } },
   { d: 'Leve a luz para o alto', g: (t, c) => { const k = t % 3 / 2.3; return [c.x + .95, c.y - .1 + Math.min(k, 1) ** 1.5 * 1.15, .5, lim(k < 1 ? k * 5 : 5.4 - k * 4.4, 0, 1)]; } } ];
-const licao = () => E.ato !== 2 || E.aberto || E.roda ? -1 : E.passo < 3 ? E.passo : E.acesos.size >= 2 ? 3 : E.acesos.size ? -1 : 2;
+const licao = () => E.ato !== 2 || E.aberto || E.roda ? -1 : E.passo < 4 ? E.passo : E.acesos.size >= 2 ? 4 : E.acesos.size ? -1 : 3;
 const avanca = n => { if (E.passo === n) { E.passo++; E.passoT = -.6; dica.classList.remove('vista'); } };
 
 let ant = performance.now(), espera = 0, alto = 0;
@@ -70,23 +75,23 @@ function quadro(ag) {
   const c = robin.centro, qc = M.naTela(c), dist = sobreAve();
   // sem visitante, a luz vagueia; com ele, obedece
   if (robin.vidro) { const q = M.naTela(c); M.luzAlvo.copy(M.noVidro(q.x / innerWidth + (largo() ? .13 : .3), q.y / innerHeight - .2, 1.7)); }
-  else if (robin.rota && E.aberto) M.luzAlvo.set(c.x + .34, c.y + .12, c.z + .6);
-  else if (E.aberto) { const q = M.noMundo(P.x, P.y); if (P.usado && t - P.t < 4 && P.x < innerWidth * .6) M.luzAlvo.copy(q); else M.luzAlvo.set(c.x - .42, c.y + .34 + Math.sin(t) * .04, .85); }
-  else if (P.usado) M.luzAlvo.copy(M.noMundo(P.x, P.y)); else M.luzAlvo.set(1 + Math.sin(t * .5) * .35, .75 + Math.sin(t * .8) * .16, .7);
+  else if (robin.rota && E.aberto) M.luzAlvo.copy(M.ao(c, .34, .12, .6));
+  else if (E.aberto) { const q = M.noMundo(P.x, P.y); if (P.usado && t - P.t < 4 && P.x < innerWidth * .6) M.luzAlvo.copy(q); else M.luzAlvo.copy(M.ao(c, -.42, .34 + Math.sin(t) * .04, .85)); }
+  else if (P.usado) M.luzAlvo.copy(M.noMundo(P.x, P.y)); else M.luzAlvo.copy(M.ao(E.poleiro, 1 + Math.sin(t * .5) * .35, .75 + Math.sin(t * .8) * .16, .7));
   M.cursor(P.x / innerWidth * 2 - 1, P.y / innerHeight * 2 - 1);
 
   if (E.ato === 1) { if (E.dormindo) { robin.ocio = 99; if (robin.estado === 'IDLE') dorme(); } M.revela += ((E.t > 7 ? 1 : 0) + E.achado * .8 - M.revela) * dt * .6;
-    if (E.t > 1.2) E.achado = lim(E.achado + (P.usado && dist < 1.15 ? dt / 1.5 : -dt * .5), 0, 1); robin.modelo.position.z = 0; M.tomada([.55 - .15 * E.achado, .62, 5.4 - E.achado * 1.5], TOMADAS.sono[1], 29, 1.2); if (E.achado >= 1) { som.toque(); ir(2); } }
+    if (E.t > 1.2) E.achado = lim(E.achado + (P.usado && dist < 1.15 ? dt / 1.5 : -dt * .5), 0, 1); robin.modelo.position.z = 0; M.tomada([.75 - .2 * E.achado, .95 - .2 * E.achado, 7.4 - E.achado * 2.4], TOMADAS.sono[1], 29, 1.2); if (E.achado >= 1) { som.toque(); ir(2); } }
   else { M.revela += (.55 - M.revela) * dt; }
   if (E.ato > 1) {
     // carinho: vaivém sobre o corpo
     if (t - P.desde > 1.1) P.reversos = 0; if (P.reversos >= 3 && !E.roda && !E.aberto) { P.reversos = 0; P.dir = 0; if (robin.carinho()) avanca(1); }
     // segurar abre a roda; arrastar escolhe
-    if (P.baixo && !E.roda && !E.aberto && !P.segurou && dist < 1.15 && P.andou < 16 && t - P.desceu > .42) { P.segurou = true; P.tinhaRoda = false; abreRoda(true); }
+    if (P.baixo && !P.orbita && !E.roda && !E.aberto && !P.segurou && dist < 1.15 && P.andou < 16 && t - P.desceu > .42) { P.segurou = true; P.tinhaRoda = false; abreRoda(true); }
     if (E.roda) { const dx = P.x - qc.x, dy = P.y - qc.y, l = Math.hypot(dx, dy); E.mira = l < 62 ? -1 : Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 0 : 2) : dx > 0 ? 1 : 3; if (!P.usado) E.mira = -1; [...roda.children].forEach((b, i) => b.classList.toggle('alvo', i === E.mira)); }
     // a luz parada noutro ponto do galho o chama
-    const perto = M.poleiros.reduce((a, b) => Math.abs(b.x - M.luzPos.x) < Math.abs(a.x - M.luzPos.x) ? b : a);
-    if (P.usado && !E.aberto && !E.roda && robin.livre && perto !== E.poleiro && dist > 1.5 && P.y > innerHeight * .2 && M.luzVel < 1.6 && Math.abs(M.luzPos.y - perto.y) < 1.1) { if ((espera += dt) > .55) { espera = 0; robin.acorda(); robin.perto = false; E.poleiro = perto; avanca(0); } } else espera = Math.max(0, espera - dt * 2);
+    const longe = p => { const q = M.naTela(p); return Math.hypot(q.x - P.x, (q.y - P.y) * .4); }, m = M.poleiros.reduce((a, b) => longe(b) < longe(a) ? b : a), perto = longe(m) < longe(E.poleiro) - 40 ? m : E.poleiro;
+    if (P.usado && !P.orbita && !E.aberto && !E.roda && robin.livre && perto !== E.poleiro && dist > 1.5 && P.y > innerHeight * .2 && M.luzVel < 1.6 && Math.abs(M.luzPos.y - perto.y) < 1.1) { if ((espera += dt) > .55) { espera = 0; robin.acorda(); robin.perto = false; E.poleiro = perto; avanca(0); } } else espera = Math.max(0, espera - dt * 2);
     robin.perto = P.usado && !E.aberto && robin.livre && dist < 1.5 && t - P.t < 3 && robin.estado !== 'AFFECTION'; if (robin.perto && robin.estado === 'REST') robin.acorda();
     if (E.ato === 2 && E.acesos.size >= 2 && !E.aberto && !E.roda && P.usado && P.y < innerHeight * .2) { if ((alto += dt) > .9) { alto = 0; ir(3); } } else alto = 0;
     if (E.acesos.size >= 2) M.auroraAlvo = E.ato === 2 ? .1 + E.acesos.size * .05 + alto * .15 : 1;
@@ -94,13 +99,14 @@ function quadro(ag) {
   if (E.ato === 1) { const f = fala.getBoundingClientRect(), l = M.naTela(M.luzPos); fala.style.setProperty('--lx', l.x - f.left + 'px'); fala.style.setProperty('--ly', l.y - f.top + 'px'); }
   // gesto-fantasma
   const n = E.ato === 1 ? (E.t > 3 && dist > 1.4 ? 9 : -1) : licao(), ok = n >= 0 && E.passoT > 1.4 || n === 9; let op = 0; const calado = robin.vidro || !robin.livre;
-  if (n === 9) { const k = E.t % 3.2 / 2.4, a = lim(k, 0, 1); M.guia.position.set(c.x + (1 - a) * 1.25, c.y + (1 - a) * .35, .6); op = lim(k < 1 ? k * 4 : 5.2 - k * 4.2, 0, 1) * .75; M.guia.scale.setScalar(.36); dica.textContent = B.classList.contains('toque') || matchMedia('(pointer:coarse)').matches ? 'Arraste a luz até ele' : 'Leve a luz até ele'; }
-  else if (ok) { const [x, y, z, o, e = 1] = LICOES[n].g(E.passoT, c); M.guia.position.set(x, y, z); op = o * .85; M.guia.scale.setScalar(.36 * e); dica.textContent = LICOES[n].d; }
+  if (n === 9) { const k = E.t % 3.2 / 2.4, a = lim(k, 0, 1); M.guia.position.copy(M.ao(c, (1 - a) * 1.25, (1 - a) * .35, .6)); op = lim(k < 1 ? k * 4 : 5.2 - k * 4.2, 0, 1) * .75; M.guia.scale.setScalar(.36); dica.textContent = B.classList.contains('toque') || matchMedia('(pointer:coarse)').matches ? 'Arraste a luz até ele' : 'Leve a luz até ele'; }
+  else if (ok) { const [x, y, z, o, e = 1] = LICOES[n].g(E.passoT, c); M.guia.position.copy(M.ao(c, x - c.x, y - c.y, z)); op = o * .85; M.guia.scale.setScalar(.36 * e); dica.textContent = n === 0 && B.classList.contains('toque') ? 'Toque em outro ponto do galho' : LICOES[n].d; }
+  { const s = ok && n === 2 && !M.calmo ? Math.sin(E.passoT * 1.75) * .13 : 0; M.O.sugere += (s - M.O.sugere) * Math.min(1, dt * 2); } // o próprio mundo oscila, convidando a girar
   if (calado) op = 0; M.guia.material.opacity += (op - M.guia.material.opacity) * Math.min(1, dt * 8); dica.classList.toggle('vista', ok && !robin.vidro && robin.livre && $('#bilhete').hidden && !(E.ato === 2 && E.t < 9 && E.passo === 0 && E.passoT < 1.4));
   const lw = dica.offsetWidth; dica.style.transform = `translate(${lim(qc.x - lw / 2, 16, innerWidth - lw - 16)}px,${Math.min(qc.y + innerHeight * .19, innerHeight - 130)}px)`;
   ave.style.transform = `translate(${qc.x}px,${qc.y}px)`; ave.setAttribute('aria-label', E.ato === 1 ? 'Acordar o Robin' : 'Robin: abrir os quatro caminhos'); if (E.roda) roda.style.transform = `translate(${lim(qc.x, largo() ? 260 : 165, innerWidth - (largo() ? 260 : 165))}px,${lim(qc.y, 230, innerHeight - 250)}px)`;
   document.querySelector(`[data-a="1"]`)?.style.setProperty('--k', E.ato > 1 ? 1 : E.achado); if (E.ato === 3) document.querySelector('[data-a="3"]').style.setProperty('--k', M.aurora);
-  M.p = 2 * (1 - M.aurora); E.nega = Math.max(0, (E.nega ?? 0) - dt); const foco = E.nega ? new V(c.x + Math.sin(E.nega * 13) * 1.1, c.y + .1, 2) : E.aberto && t % 9 > 5.5 ? M.noVidro(.8, .5, 2.2) : P.usado || E.ato === 1 ? M.luzPos : null;
+  M.p = 2 * (1 - M.aurora); E.nega = Math.max(0, (E.nega ?? 0) - dt); const foco = E.nega ? M.ao(c, Math.sin(E.nega * 13) * 1.1, .1, 2) : E.aberto && t % 9 > 5.5 ? M.noVidro(.8, .5, 2.2) : P.usado || E.ato === 1 ? M.luzPos : null;
   M.passo(dt, { pos: E.poleiro, yaw: E.poleiro.x > .5 ? -.35 : E.aberto ? .35 : .22, pouso: true, apoio: dx => E.ato === 3 && !P.usado ? M.casca(lim(E.poleiro.x + dx, -.6, 1.7)) : null }, foco);
 }
 tomada('sono', 1, true); robin.pos.copy(E.poleiro); robin.guinada = .22; ir(1); dorme(); requestAnimationFrame(quadro); carga.classList.add('fora'); setTimeout(() => carga.remove(), 1800);
