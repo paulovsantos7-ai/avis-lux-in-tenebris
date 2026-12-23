@@ -11,6 +11,7 @@ Experiência 3D interativa em três atos sobre o AVIS. Uma cena só; o visitante
 - Teclado: Tab até o Robin, Enter, setas e Esc. Fora do menu, as setas giram a câmera e + e - aproximam.
 
 Em Operação, ele contesta um mandato vago (regra fixa, de demonstração). Se a rede cair, a cena se cala e ele fica.
+No fim, um filme de 6 s mostra o AVIS real (gravação da tela, sem montagem; só recorte). `assets/avis-desktop.mp4` só é baixado no ato Lux.
 O convite final abre uma issue pública neste repositório.
 
 As demonstrações rodam na própria página: não falam com o AVIS instalado e nada é enviado nem guardado (só a preferência de som).
@@ -26,3 +27,4 @@ Créditos (modelos adaptados):
 - "tree broken mossy branch PBR photogrammetry Free", de ScanForgeFAB (Sketchfab), CC BY 4.0.
 - "Trees & Bushes", de Painkiller5555, CC BY 3.0.
 - Céu: Poly Haven (CC0). Three.js (MIT). Fontes: SIL OFL.
+- Papel de parede no filme: "mkavelashvili_georgia", do pacote mint-backgrounds-uma (Linux Mint).
