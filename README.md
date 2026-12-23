@@ -24,6 +24,13 @@ As demonstrações rodam na própria página: não falam com o AVIS instalado e 
 - `avis.js` é compilado: `NODE_MODULES=<pasta com three e esbuild> ferramentas/construir.sh`.
 - `/#inspecao` expõe o estado em `window.AVIS`.
 
+## Natalis Lucis (`natalis/`)
+
+Edição de Natal em cinco passos (Tenebrae, Iter, Nidus, Lux, Patronus), em `/natalis/`. Usa o mesmo `src/`; o que é só dela fica sob a chave de compilação `NATALIS`. A página principal não muda.
+
+- `ferramentas/construir.sh natalis` gera `natalis/natalis.js` e deriva `natalis/index.html` de `index.html` (`ferramentas/natalis.py`).
+- `ferramentas/vale.py` gera o vale (foto de Marita Kavelashvili, Licença Unsplash) e as coníferas, desenhadas com a paleta medida na foto.
+
 Créditos (modelos adaptados):
 
 - "Eurasian Robin", de Nestaeric (Sketchfab), CC BY 4.0.
