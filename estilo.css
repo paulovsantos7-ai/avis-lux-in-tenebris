@@ -96,3 +96,4 @@ body.fim .marca{visibility:hidden}body[data-ato="3"]:not(.painel) #veu::after{ba
 
 #saltar{position:fixed;right:var(--m);top:clamp(64px,10vh,92px);z-index:4;font-size:15px}#clarao{position:fixed;inset:0;z-index:3;background:#dfe6dc;opacity:0;pointer-events:none;transition:opacity .45s}#clarao.vista{opacity:1}
 @media (max-width:760px) and (max-aspect-ratio:6/5){#saltar{top:calc(var(--st) + 44px);font-size:12px}}
+#bilhete .vaga{display:inline-block;font:600 15px Texto,sans-serif;margin:12px 10px 0}#capitulos button{color:var(--papel)}#painel .par2{font-size:.94em;margin-top:10px}

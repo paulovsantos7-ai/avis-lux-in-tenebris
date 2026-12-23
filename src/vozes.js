@@ -10,16 +10,22 @@ const OPER = [
   ['Arquivista', 'Recuperar decisões antigas com a fonte', 'Não completar lacunas de memória', 'Toda decisão citada tem data e origem'],
   ['Síntese', 'Reduzir um texto longo ao que muda uma decisão', 'Não acrescentar informação', 'Até cinco frases']];
 
+const botoes = (l, f, on) => { const d = el('div', { className: 'fichas' }, ...l.map((t, i) => el('button', { type: 'button', textContent: t, onclick: () => { [...d.children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); f(i); } }))); if (on >= 0) d.children[on].setAttribute('aria-pressed', true); return d; };
+const texto = (t = '', c = 'resposta') => { const p = el('p', { className: c, textContent: t }); p.setAttribute('role', 'status'); return p; }; let aspecto = 0;
 export const vozes = {
+  nome: () => est.nome,
+  imago(c, api) { const D = ['Original: a plumagem natural.', 'Fabula: cor viva, em faixas de tinta.', 'Cyanotypia: azul da Prússia sobre papel.', 'Somnium: luz lilás, de sonho.'], r = texto(D[aspecto]); c.replaceChildren(botoes(['Original', 'Fabula', 'Cyanotypia', 'Somnium'], i => { aspecto = i; api.estilo(i); r.textContent = D[i]; }, aspecto), r); return { sobre: 'Os quatro estilos existem no AVIS. Aqui, uma adaptação para o navegador.' }; },
+  ratio(c, api) { const R = ['Regra fixa. Responde na hora, sem modelo de IA.', 'Busca na memória local, em SQLite. Mostra o que você pediu para guardar.', 'Modelo local, pelo Ollama. Roda no processador do seu computador.'], r = texto('Escolha um pedido e veja quem responde.'); c.replaceChildren(botoes(['Me chame de Ana', 'O que guardei sobre a entrega?', 'Me ajude a pensar neste texto'], i => { r.textContent = R[i]; api.guardar(); }), r, texto('Nenhum dos três precisa de internet.', 'par2')); return { sobre: 'Trajeto ilustrado: nenhum modelo de IA roda nesta página.' }; },
+  disciplina(c) { const R = [['O que você declara', 'Sempre por pedido seu. Você vê, corrige e apaga.', 'Ligado'], ['Programas em uso', 'Só o nome e o tempo. Nunca títulos nem teclas.', 'Desligado'], ['Histórico do navegador', 'Resumo refeito na hora de mostrar. Nada é guardado.', 'Desligado']], r = texto('Toque em uma fonte.'); c.replaceChildren(botoes(R.map(x => x[0]), i => { r.textContent = `${R[i][2]} de fábrica. ${R[i][1]}`; }), r); return { sobre: 'Ele não aprende escondido. Conversas e respostas do modelo nunca viram fato.' }; },
   conversa(c, api) {
     const r = el('p', { className: 'resposta' }), l = el('ul', { className: 'lista' }); r.setAttribute('aria-live', 'polite');
     const lista = () => l.replaceChildren(...est.fatos.map(f => el('li', {}, el('span', {}, f.t, el('small', { textContent: '  ' + f.h })), el('button', { textContent: 'Esquecer', onclick: () => { est.fatos.splice(est.fatos.indexOf(f), 1); lista(); r.textContent = 'Esqueci.'; api.negar(); } }))));
-    const ouvir = v => { let m;
+    const ouvir = v => { let m; if (!est.nome && /^[\p{L}'-]+( [\p{L}'-]+)?$/u.test(v)) v = 'me chame de ' + v;
       if (m = v.match(/^me chame de\s+(.+)/i)) { est.nome = m[1].replace(/[.!]+$/, ''); r.textContent = `Certo, ${est.nome}.`; api.guardar(); api.acender('conversa'); }
       else if (m = v.match(/^lembre(?:-se)?(?: de)?(?: que)?\s+(.+)/i)) { est.fatos.unshift({ t: m[1].replace(/[.!]+$/, ''), h: hora() }); est.fatos.length = Math.min(4, est.fatos.length); lista(); r.textContent = 'Guardei. Agora me pergunte sobre isso.'; api.guardar(); api.acender('conversa'); }
       else { const q = raiz(v), a = est.fatos.map(f => [raiz(f.t).filter(x => q.includes(x)).length, f]).sort((a, b) => b[0] - a[0])[0]; if (a?.[0]) { r.textContent = `Você me disse às ${a[1].h}: “${a[1].t}”.`; api.celebrar(); } else if (/nome|chamo/i.test(v) && est.nome) { r.textContent = `Você pediu para eu chamar você de ${est.nome}.`; api.celebrar(); } else { r.textContent = 'Não tenho nada guardado sobre isso. Só guardo o que você pede.'; api.negar(); } } };
     const f = t => el('button', { type: 'button', textContent: t, onclick: () => ouvir(t) });
-    c.replaceChildren(enviar('Fale com o Robin', 'Lembre que…', ouvir), el('div', { className: 'fichas' }, f('Lembre que a entrega é na sexta'), f('Quando é a entrega?'), f('Qual é a minha senha?')), r, l); lista(); if (est.nome) r.textContent = `Oi de novo, ${est.nome}.`;
+    c.replaceChildren(enviar('Fale com o Robin', 'Lembre que…', ouvir), el('div', { className: 'fichas' }, f('Lembre que a entrega é na sexta'), f('Quando é a entrega?'), f('Qual é a minha senha?')), r, l); lista(); r.textContent = est.nome ? `Oi de novo, ${est.nome}.` : 'Como posso chamar você?';
     return { sobre: 'Peça para ele lembrar de algo e depois pergunte.' };
   },
   prompts(c, api) {
@@ -44,7 +50,7 @@ export const vozes = {
   },
   agenda(c, api) {
     let seg = 10, id; const r = el('p', { className: 'resposta' }); r.setAttribute('role', 'status'); const tempos = el('div', { className: 'fichas' }, ...[5, 10, 30].map(s => { const b = el('button', { type: 'button', textContent: `em ${s} segundos`, onclick: () => { seg = s; [...tempos.children].forEach(x => x.setAttribute('aria-pressed', x === b)); } }); b.setAttribute('aria-pressed', s === seg); return b; }));
-    const marcar = v => { clearInterval(id); let f = seg; const mostra = () => r.textContent = f > 0 ? `Aviso você em ${f} s. Pode fechar este painel.` : 'Entregue.'; mostra(); api.guardar(); api.acender('agenda'); id = setInterval(() => { f--; mostra(); if (f <= 0) { clearInterval(id); api.bicar(v); } }, 1000); };
+    const marcar = v => { clearInterval(id); let f = seg; const mostra = () => r.textContent = f > 0 ? `Aviso você em ${f} s. Pode fechar este painel.` : 'Entregue.'; mostra(); api.guardar(); api.acender('agenda'); id = setInterval(() => { f--; mostra(); if (f <= 0) { clearInterval(id); api.bicar(est.nome ? `${est.nome}: ${v}` : v); } }, 1000); };
     c.replaceChildren(enviar('O que lembrar', 'Beber água', marcar), tempos, el('button', { type: 'button', className: 'acao', textContent: 'Me lembre de beber água', onclick: () => marcar('Beber água') }), r); return { sobre: 'Escolha um lembrete. Ele fica em silêncio e, na hora certa, vem até o vidro.' };
   }
 };
