@@ -1,8 +1,8 @@
 /* só o que a edição de Natal acrescenta a estilo.css */
 @media(min-width:761px){#atos button{min-width:84px}}
 @media(max-width:760px){#atos button{min-width:0!important;padding-right:9px!important;font-size:11px!important}#atos{gap:1px}}
-#fala.final h1{font-size:clamp(40px,5.4vw,78px);line-height:1}
-@media(max-width:760px) and (max-aspect-ratio:6/5){#fala.final h1{font-size:34px}}
+#fala.final h1{font-size:clamp(32px,3.5vw,52px);line-height:1.08}
+@media(max-width:760px) and (max-aspect-ratio:6/5){#fala.final h1{font-size:26px}}
 @media(max-width:760px) and (max-height:700px){#fala.final .promessa,#capitulos{display:none}#fala.final .nota{font-size:11px;line-height:1.35}}
 /* com o vale verde ao fundo, o texto claro/escuro precisa de névoa atrás dele */
 body.manha #veu::before,body.fim::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0}
@@ -12,3 +12,11 @@ body.fim::after{background:linear-gradient(90deg,rgba(236,241,238,.94),rgba(236,
 /* névoa atrás das frases sobre a mata clara */
 body.manha:not(.fim) #fala::before{content:"";position:absolute;z-index:-1;inset:-46px -80px -46px -60px;pointer-events:none;background:radial-gradient(closest-side,rgba(232,238,235,.9),rgba(232,238,235,.72) 45%,rgba(232,238,235,0))}
 @media(max-width:760px){body.manha:not(.fim) #fala::before{inset:-30px -40px}}
+/* sair da travessia ou do amanhecer, sempre à vista */
+#saltar{z-index:4}
+.recompensas{margin:10px 0;padding-left:18px;display:grid;gap:4px}
+/* sobre o tronco escuro, os comandos do canto ganham fundo */
+body.manha #som,body.manha #creditos,body.manha #saltar{background:rgba(236,241,238,.86);border-radius:14px;padding-left:12px;padding-right:12px}
+/* a data da campanha aparece em qualquer tela */
+#fala.final .promessa{display:block!important}
+@media(max-width:760px) and (max-height:700px){#fala.final h1{font-size:22px}#fala.final .promessa{margin:6px 0;font-size:12px}}
