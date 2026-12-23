@@ -20,3 +20,26 @@ body.manha #som,body.manha #creditos,body.manha #saltar{background:rgba(236,241,
 /* a data da campanha aparece em qualquer tela */
 #fala.final .promessa{display:block!important}
 @media(max-width:760px) and (max-height:700px){#fala.final h1{font-size:22px}#fala.final .promessa{margin:6px 0;font-size:12px}}
+/* CUSTOS: a vigília escurece as bordas e o alerta ganha a cor de aviso do AVIS */
+#veu::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1s;background:radial-gradient(ellipse at 50% 42%,rgba(6,16,32,0) 26%,rgba(6,16,32,.62))}
+body.vigilia #veu::after{opacity:1}
+body.vigilia #pergunta .fala{border-color:var(--h-alert,#ff9580);box-shadow:0 0 0 3px color-mix(in srgb,var(--h-alert,#ff9580) 24%,transparent),0 0 26px rgba(5,25,51,.5)}
+#pergunta .fala p{white-space:pre-line}
+/* THEATRUM: flor e astrolábio */
+#nucleo{position:fixed;inset:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .7s,visibility 0s .7s;background:radial-gradient(circle at var(--x) var(--y),rgba(7,18,36,.05) calc(var(--m)*.11),rgba(7,18,36,.86) calc(var(--m)*.17),rgba(5,14,28,.93))}
+body.nucleo #nucleo{opacity:1;visibility:visible;transition:opacity .7s}
+#nucleo svg{position:absolute;left:calc(var(--x) - var(--m)/2);top:calc(var(--y) - var(--m)/2);width:var(--m);height:var(--m);overflow:visible}
+#nucleo circle{fill:none;stroke:#cda86a;stroke-width:1.2}#nucleo .graus{stroke-width:9;stroke-dasharray:1 8.77;opacity:.6}#nucleo .fino{opacity:.4}#nucleo .lume{fill:#ffe0a6;stroke:none;filter:drop-shadow(0 0 9px #ffb669)}
+.pet path{fill:rgba(16,42,66,.82);stroke:#cda86a;stroke-width:1.5}.pet .nervo{fill:none;stroke:#7fe0c8;stroke-width:1;opacity:.5}.pet.visao path:first-child{stroke:#93adc8;stroke-dasharray:3 2.4;fill:rgba(16,42,66,.42)}.pet.op path:first-child{fill:rgba(120,64,24,.85);stroke:#ffd48f}
+.pet text{fill:#f1eadb;font:400 21px HudSerifa,Titulo,serif;text-anchor:middle;paint-order:stroke;stroke:#0b1c31;stroke-width:5px;stroke-linejoin:round}
+.pet{opacity:0;transform:scale(.3) rotate(-28deg)}body.nucleo .pet{opacity:1;transform:none;transition:opacity .5s,transform .9s cubic-bezier(.2,.8,.3,1);transition-delay:calc(.25s + var(--i)*.13s)}
+body.nucleo .limbo{animation:gira 14s linear}body.nucleo .lume{animation:gira 5s cubic-bezier(.4,0,.4,1)}@keyframes gira{to{transform:rotate(360deg)}}
+#nucleo p{position:absolute;left:var(--m2,clamp(16px,4vw,56px));bottom:clamp(28px,7vh,64px);max-width:15em;font:600 clamp(20px,2vw,29px)/1.2 Titulo,serif;color:#f1eadb;text-wrap:balance}#nucleo small{display:block;margin-top:10px;font:600 13px/1.4 Texto,sans-serif;color:#b9cadb}
+header .marca,footer{transition:opacity .5s}body.nucleo :is(header .marca,footer){opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.pet{transform:none}body.nucleo :is(.limbo,.lume){animation:none}body.nucleo .pet{transition-delay:0s}}
+#carta ol{padding-left:26px;display:grid;gap:5px;margin:10px 0 16px}
+/* LIBERTAS: a saída para o amanhecer fica no cabeçalho, fora do caminho das janelas */
+@media(min-width:761px){#saltar{top:clamp(12px,2.6vh,26px);right:calc(var(--m) + 150px)}#fala.final{width:min(560px,43vw)}#fala.final h1{font-size:clamp(28px,2.9vw,50px)}#fala.final #fecho{margin-top:14px}#fala.final .promessa{margin:0 0 12px}#fala.final .nota{margin:8px 0 0}#fala.final .vaga{padding:7px 5px}}
+#carta{margin:auto;max-width:min(640px,calc(100vw - 32px));max-height:86dvh;overflow:auto;padding:26px 30px;border:0;border-radius:4px 26px 4px 26px;background:#f1f4f0;color:#1d2c27;font-size:16px;line-height:1.45}#carta h2{font:600 30px/1.1 Titulo,serif;margin:0 0 10px}#carta::backdrop{background:rgba(7,18,36,.6)}
+@media(max-width:760px) and (max-aspect-ratio:6/5){#saltar{margin-top:8px}}
+@media(max-width:760px) and (max-height:700px){#fala.final .vaga{min-height:32px}#fala.final #fecho .par{margin:0;gap:0 8px}#fala.final .estado{margin-bottom:4px}#fala.final .nota{margin:4px 0 0}}

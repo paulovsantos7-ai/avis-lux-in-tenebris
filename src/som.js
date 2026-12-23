@@ -51,6 +51,7 @@ const tocar = f => { if (ligado && c?.state === 'running') f(c.currentTime + .01
 const nivel = (s = .4) => mestre?.gain.setTargetAtTime(ligado ? vol * vol * 1.6 : 0, c.currentTime, s), acordar = () => { if (!ligado || document.hidden) return; c.resume(); clearInterval(laço); laço = setInterval(vigiar, 125); };
 
 export const som = {
+  alerta(n) { tocar(t => { const l = lugar(palco(), .3); for (let i = 0; i < n; i++) tique(t + i * .17, l, .075); }); }, // o tique seco com que o pisco avisa
   get ligado() { return ligado; }, get volume() { return vol; }, get lembrado() { return !!ler().l; },
   unir(m) { mundo = m; const antes = m.robin.aoMudar; m.robin.aoMudar = (n, v) => { antes?.(n, v); if (n !== v && EV[n]) tocar(EV[n]); }; },
   ligar() { if (!c) montar(); ligado = true; acordar(); nivel(.7); gravar({ v: vol, l: 1 }); },
