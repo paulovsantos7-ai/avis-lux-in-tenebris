@@ -168,8 +168,8 @@ function quadro(ag) {
     const longe = p => { const q = M.naTela(p); return Math.hypot(q.x - P.x, (q.y - P.y) * .4); }, m = M.poleiros.reduce((a, b) => longe(b) < longe(a) ? b : a), perto = longe(m) < longe(E.poleiro) - 40 ? m : E.poleiro;
     if (P.usado && !P.orbita && !E.aberto && !E.roda && robin.livre && perto !== E.poleiro && dist > 1.5 && P.y > innerHeight * .2 && M.luzVel < 1.6 && Math.abs(M.luzPos.y - perto.y) < 1.1) { if ((espera += dt) > .55) { espera = 0; robin.acorda(); robin.perto = false; E.poleiro = perto; avanca(0); } } else espera = Math.max(0, espera - dt * 2);
     robin.perto = P.usado && !E.aberto && robin.livre && dist < 1.5 && t - P.t < 3 && robin.estado !== 'AFFECTION'; if (robin.perto && robin.estado === 'REST') robin.acorda();
-    if (NATALIS) E.subiu = E.ato === 2 && !E.aberto && !E.roda && !J.perguntando() && (E.subiu || P.y > innerHeight * .35); // só vale a luz que sobe: fechar uma janela no topo não traz a manhã
-    if ((!NATALIS || E.subiu) && E.ato === 2 && E.acesos.size >= 2 && !E.aberto && !E.roda && P.usado && P.y < innerHeight * .2) { if ((alto += dt) > .9) { alto = 0; ir(3); } } else alto = 0;
+    E.subiu = E.ato === 2 && !E.aberto && !E.roda && !J.perguntando() && (E.subiu || P.y > innerHeight * .35); // só vale a luz que sobe: fechar uma janela no topo não traz a manhã
+    if (E.subiu && E.ato === 2 && E.acesos.size >= 2 && !E.aberto && !E.roda && P.usado && P.y < innerHeight * .2) { if ((alto += dt) > .9) { alto = 0; ir(3); } } else alto = 0;
     if (E.acesos.size >= 2) M.auroraAlvo = E.ato === 2 ? claridade() + alto * .1 : M.mudo ? .3 : 1;
   }
   if (E.ato === 1) { const f = fala.getBoundingClientRect(), l = M.naTela(M.luzPos); fala.style.setProperty('--lx', l.x - f.left + 'px'); fala.style.setProperty('--ly', l.y - f.top + 'px'); }
