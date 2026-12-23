@@ -1,0 +1,98 @@
+// A mata à noite. Uma variável manda em tudo: `aurora` (0 = trevas, 1 = manhã). A luz do visitante é uma fonte real da cena.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { Robin } from './robin.js';
+const V = THREE.Vector3, C = c => new THREE.Color(c), lim = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, suave = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const RUIDO = `float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return rn(p)*.5+rn(p*2.03+7.)*.28+rn(p*4.1+3.)*.15;}`;
+
+export async function criarCena(tela, progresso) {
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const r = new THREE.WebGLRenderer({ canvas: tela, antialias: true, powerPreference: 'high-performance' });
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .05, 200), U = { t: { value: 0 }, aurora: { value: 0 }, luz: { value: new V(0, 0, 1) }, forca: { value: 0 }, contra: { value: C('#8fb0ff') }, nevoa: { value: C('#070b14') }, brasa: { value: C('#ffb15e') }, px: { value: 1 } };
+  const mats = [];
+  // material do NATURA: físico, com contraluz nas bordas e penas de normal suavizada
+  const toon = (p, contra = .1, pena = false) => { const m = new THREE.MeshStandardMaterial({ roughness: .82, metalness: 0, ...p }); mats.push([m, m.envMapIntensity]); m.onBeforeCompile = s => { s.uniforms.uContra = U.contra;
+    s.fragmentShader = 'uniform vec3 uContra;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `float fr = pow(1. - saturate(abs(dot(normalize(vViewPosition), normal))), 3.2), ls = dot(normal, directionalLights[0].direction);\noutgoingLight += uContra * diffuseColor.rgb * fr * ${(contra * 4).toFixed(2)} * (.35 * smoothstep(-.4, .8, normal.y) + 1.05 * smoothstep(-.35, .75, ls));\n#include <opaque_fragment>`);
+    if (pena) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, vec3(0., .55, .83), .22));'); }; m.customProgramCacheKey = () => contra + '|' + pena; return m; };
+
+  const base = 'assets/', tl = new THREE.TextureLoader(), gl = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  let feitos = 0; const conta = p => p.then(v => { progresso?.(++feitos / 4); return v; }), tex = n => conta(tl.loadAsync(base + n)).then(t => { t.colorSpace = THREE.SRGBColorSpace; return t; });
+  const pRobin = conta(gl.loadAsync(base + 'robin.glb')), [tCeu, tMata, gG] = await Promise.all([tex('ceu-tarde.webp'), tex('mata.webp'), conta(gl.loadAsync(base + 'galho.glb'))]);
+  tCeu.wrapS = THREE.RepeatWrapping; tCeu.generateMipmaps = false; tCeu.minFilter = THREE.LinearFilter;
+  { const g = new THREE.PMREMGenerator(r), e = tCeu.clone(); e.mapping = THREE.EquirectangularReflectionMapping; e.needsUpdate = true; cena.environment = g.fromEquirectangular(e).texture; g.dispose(); }
+
+  // céu: noite com estrelas que se dissolve no céu fotográfico
+  const ceu = new THREE.Mesh(new THREE.PlaneGeometry(150, 102), new THREE.ShaderMaterial({ depthWrite: false, fog: false, uniforms: { ...U, mapa: { value: tCeu } }, vertexShader: 'varying vec2 u;void main(){u=vec2(uv.x,(uv.y*102.-40.)/62.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `uniform sampler2D mapa;uniform float t,aurora;varying vec2 u;${RUIDO}
+    void main(){ vec3 noite=mix(vec3(.010,.017,.034),vec3(.002,.004,.012),smoothstep(.25,.95,u.y)); vec2 g=u*vec2(210.,88.),c=floor(g),f=fract(g)-.5; float k=h2(c),b=h2(c+9.1);
+    vec2 o=(vec2(b,h2(c+3.7))-.5)*.6; noite+=vec3(.75,.85,1.)*step(.955,k)*smoothstep(.09,.0,length(f-o))*(.35+.65*sin(t*(.6+b*2.)+k*90.)*.5+.3)*smoothstep(.3,.62,u.y);
+    noite+=vec3(.012,.018,.035)*fbm(u*vec2(7.,3.)+t*.006); vec3 dia=texture2D(mapa,vec2(.56+u.x*.3,.05+max(u.y,0.)*.8)).rgb; float h=smoothstep(.75,.2,u.y);
+    vec3 alva=mix(vec3(.05,.07,.16),vec3(.95,.38,.16),h*h*.8); float a=smoothstep(.0,.45,aurora),d=smoothstep(.35,1.,aurora); dia=dia*mix(vec3(1.25,.86,.56),vec3(.92,.98,1.12),smoothstep(.2,.8,u.y))+vec3(.34,.15,.03)*h; vec3 q=mix(mix(noite,alva*.55,a),dia,d);
+    q+=vec3(1.,.55,.22)*pow(max(0.,1.-length((u-vec2(.62,.24+aurora*.1))*vec2(2.4,1.8))),3.)*(a*.6+d*.5); gl_FragColor=vec4(q,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }));
+  ceu.position.set(0, -7, -52); ceu.renderOrder = -10; cena.add(ceu);
+
+  // mata em planos: silhuetas do atlas de árvores, cada fileira mais tomada pela névoa
+  let semente = 9; const rnd = () => (semente = semente * 16807 % 2147483647) / 2147483647; rnd();
+  const plano = (mapa, w, h, prof, extra = {}) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U, mapa: { value: mapa }, prof: { value: prof }, foco: { value: extra.foco ?? 0 } }, vertexShader: `varying vec2 u;varying vec3 w;uniform float t,prof;void main(){u=uv;vec4 p=modelMatrix*${extra.inst ? 'instanceMatrix*' : ''}vec4(position,1.);p.x+=sin(t*.5+p.x*.7)*.035*uv.y*(1.+prof);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader: `uniform sampler2D mapa;uniform float aurora,prof,forca,foco;uniform vec3 nevoa,luz,brasa;varying vec2 u;varying vec3 w;
+    void main(){vec4 q=texture2D(mapa,u);if(q.a<.02)discard;vec3 noite=vec3(.004,.007,.014),dia=q.rgb*vec3(.95,.86,.7);vec3 c=mix(noite,dia,smoothstep(.15,1.,aurora));float d=length((w-luz)*vec3(1.,1.,.55));c+=q.rgb*brasa*forca*1.1/(1.+d*d*2.2);c=mix(c,nevoa,prof*mix(.8,.62,aurora));gl_FragColor=vec4(c,q.a*mix(1.,.92,foco));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
+  [[-34, .92, 26, 9], [-24, .74, 18, 9.5], [-15, .5, 10, 9]].forEach(([z, prof, n, alt], k) => { const porTipo = [[], [], [], []]; for (let i = 0; i < n; i++) porTipo[Math.floor(rnd() * 3.4)].push(i);
+    porTipo.forEach((l, tipo) => { if (!l.length) return; const g = new THREE.PlaneGeometry(1, 1), uv = g.attributes.uv; for (let i = 0; i < 4; i++) uv.setX(i, (uv.getX(i) * .98 + .01 + tipo) / 4); const im = new THREE.InstancedMesh(g, plano(tMata, 1, 1, prof, { inst: true }), l.length), o = new THREE.Object3D();
+      l.forEach((i, j) => { const h = alt * (.75 + rnd() * .75) * (tipo === 3 ? .45 : 1), lado = (i / n - .5) * 2, x = lado * -z * 1.05 + (rnd() - .5) * 3; o.position.set(k === 2 && Math.abs(x) < 4.5 ? x + 6.5 * Math.sign(x || 1) : x, h / 2 - 4.6, z + rnd() * 2); o.scale.set(h, h, 1); o.updateMatrix(); im.setMatrixAt(j, o.matrix); }); im.frustumCulled = false; im.renderOrder = -8 + k; cena.add(im); }); });
+
+  // névoa volumétrica aproximada: véus de ruído que a luz do visitante acende
+  for (const [z, y, w, h, a, o] of [[-28, -1, 90, 15, .85, -7], [-19, -2, 64, 11, .7, -6], [-9, -2.1, 40, 8, .55, -4], [-2.2, -1.5, 16, 5, .4, -2]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U, a: { value: a }, z: { value: z } }, vertexShader: 'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+    fragmentShader: `uniform float t,a,z,forca,aurora;uniform vec3 nevoa,luz,brasa;varying vec2 u;varying vec3 w;${RUIDO}
+    void main(){float n=fbm(w.xy*vec2(.16,.34)+vec2(t*.022+z,t*.008));float b=smoothstep(0.,.3,u.y)*smoothstep(1.,.35,u.y)*smoothstep(0.,.15,u.x)*smoothstep(1.,.85,u.x);float d=length((w-luz)*vec3(1.,1.,.32));vec3 c=nevoa*(1.25+n)+brasa*forca*.42*n/(1.+d*d*.9);gl_FragColor=vec4(c,b*a*smoothstep(.12,.72,n)*mix(1.,.75,aurora));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); m.position.set(0, y, z); m.renderOrder = o; cena.add(m); }
+
+  // galho e poleiros medidos na própria casca
+  const galho = gG.scene; galho.position.set(1.05, 0, 0); galho.scale.set(9.4, 7.2, 7.2); galho.rotation.set(0, Math.PI + .1, .05); galho.traverse(m => { if (m.isMesh) { const v = m.material; m.material = toon({ map: v.map, normalMap: v.normalMap, roughness: .95, side: THREE.DoubleSide, envMapIntensity: .9 }, .14); m.castShadow = m.receiveShadow = true; } }); cena.add(galho); galho.updateMatrixWorld(true);
+  const raio = new THREE.Raycaster(), topo = (x, z = 0) => { let m = -9; for (const d of [-.09, 0, .09]) { raio.set(new V(x + d, 50, z), new V(0, -1, 0)); m = Math.max(m, raio.intersectObject(galho, true)[0]?.point.y ?? -9); } return m; };
+  galho.position.y -= topo(0); galho.updateMatrixWorld(true);
+  const casca = x => { const y = topo(x); return y > -1 ? new V(x, y + .015, 0) : null; }, poleiros = [-.62, 0, .95, 1.7].map(casca).filter(Boolean);
+
+  // luzes: lua/sol (com sombra), céu, a luz do visitante e as quatro brasas
+  const astro = new THREE.DirectionalLight('#9db8ff', .6); astro.castShadow = true; astro.shadow.mapSize.set(1024, 1024); Object.assign(astro.shadow.camera, { left: -2.6, right: 2.6, top: 2.4, bottom: -1.6, near: 1, far: 16 }); astro.shadow.bias = -.0006; astro.shadow.normalBias = .02; cena.add(astro, astro.target);
+  const hemi = new THREE.HemisphereLight('#6f8cd8', '#0a0f0c', .1), vela = new THREE.PointLight('#ffb669', 0, 4.6, 1.9), brasaL = new THREE.PointLight('#ff9a4a', 0, 6, 1.6); cena.add(hemi, vela, brasaL);
+  const clarao = cor => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.07, 'rgba(255,240,205,.95)'); g.addColorStop(.16, 'rgba(255,186,100,.36)'); g.addColorStop(.45, 'rgba(255,140,60,.08)'); g.addColorStop(1, 'rgba(255,120,40,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const x2 = new THREE.CanvasTexture(c); x2.colorSpace = THREE.SRGBColorSpace; return x2; }, tC = clarao();
+  const brilho = s => { const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: tC, toneMapped: false, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 })); o.scale.setScalar(s); o.renderOrder = 8; o.userData.s = s; cena.add(o); return o; };
+  const lume = brilho(.62), guia = brilho(.36), brasas = [0, 1, 2, 3].map(() => { const b = brilho(.3); b.userData.k = 0; return b; });
+
+  // poeira e pólen: só existem onde há luz
+  { const n = 900, p = new Float32Array(n * 3), s = new Float32Array(n); for (let i = 0; i < n; i++) { p.set([(rnd() - .5) * 8, (rnd() - .4) * 4.4, (rnd() - .6) * 5], i * 3); s[i] = rnd(); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 1));
+    const o = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U, vertexShader: `attribute float s;uniform float t,forca,aurora,px;uniform vec3 luz;varying float b;void main(){vec3 p=position;p.x+=sin(t*.17+s*40.)*.5;p.y+=mod(t*(.02+s*.035)+s*4.,4.4)-2.2;p.z+=cos(t*.13+s*70.)*.4;vec3 d=p-luz;float l=length(d);p+=normalize(d)*.16*exp(-l*2.4);b=forca*1.1/(1.+l*l*5.)+aurora*.16+.012*step(.9,s)*(1.+sin(t*1.3+s*200.));vec4 v=viewMatrix*vec4(p,1.);gl_PointSize=(1.6+s*3.4)*px*3.6/-v.z;gl_Position=projectionMatrix*v;}`, fragmentShader: 'varying float b;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(vec3(1.,.76,.45)*b*smoothstep(.5,.05,d),1.);}' })); o.frustumCulled = false; o.renderOrder = 7; cena.add(o); }
+
+  const robin = new Robin(cena, toon); await robin.carregar(base, pRobin);
+  robin.modelo.traverse(o => { if (o.isMesh && o.material.name === '' && !mats.some(m => m[0] === o.material)) mats.push([o.material, o.material.envMapIntensity]); }); robin.brilhos.forEach(b => b.material.transparent = true);
+
+  // câmera: tomadas interpoladas por mola crítica, com respiração e paralaxe
+  const T = { pos: new V(0, .5, 5), alvo: new V(0, .4, 0), fov: 30 }, at = { pos: new V(.5, .75, 6.6), alvo: new V(0, .5, 0), fov: 30 }, vel = { pos: new V(), alvo: new V(), fov: 0 }; let rapidez = 1.3, desloca = new THREE.Vector2(), deslocaAt = new THREE.Vector2(), par = new THREE.Vector2();
+  const mola = (a, v, b, w, dt) => { const x = Math.exp(-w * dt), d = a.clone().sub(b), k = v.clone().addScaledVector(d, w).multiplyScalar(dt); v.sub(k.clone().multiplyScalar(w)).multiplyScalar(x); a.copy(b).add(d.add(k).multiplyScalar(x)); };
+  let W = 1, H = 1, dpr = Math.min(devicePixelRatio || 1, 1.75), lento = 0;
+  const medir = () => { W = innerWidth; H = innerHeight; r.setPixelRatio(dpr); r.setSize(W, H, false); cam.aspect = W / H; U.px.value = dpr; }; medir(); addEventListener('resize', medir);
+
+  const M = { cena, cam, robin, U, poleiros, casca, brasas, guia, vela, lume, calmo, p: 0, fauna: {}, luzAlvo: new V(.9, .5, .7), luzPos: new V(2.4, .9, .7), luzVel: 0, forcaAlvo: 0, auroraAlvo: 0, aurora: 0, revela: 0,
+    rajada: x => Math.max(0, Math.sin(U.t.value * .37 + x * .2)) ** 3, naTela(p) { const q = p.clone().project(cam); return { x: (q.x * .5 + .5) * W, y: (.5 - q.y * .5) * H }; },
+    // ponto do cursor num plano logo à frente do Robin
+    noMundo(x, y, z = .62) { const d = new V(x / W * 2 - 1, 1 - y / H * 2, .5).unproject(cam).sub(cam.position).normalize(); return cam.position.clone().addScaledVector(d, (z - cam.position.z) / d.z); },
+    noVidro: (x = .5, y = .5, dist = 1.15) => { const d = new V(x * 2 - 1, 1 - y * 2, .5).unproject(cam).sub(cam.position).normalize(); return cam.position.clone().addScaledVector(d, dist); },
+    tomada(pos, alvo, fov = 30, w = 1.3, corta = false) { T.pos.set(...pos); T.alvo.set(...alvo); T.fov = fov; rapidez = w; if (corta) { at.pos.copy(T.pos); at.alvo.copy(T.alvo); at.fov = fov; } }, desviar(x, y) { desloca.set(x, y); }, cursor(x, y) { par.set(x, y); },
+    passo(dt, destino, foco) { const t = U.t.value += dt; M.aurora += lim(M.auroraAlvo - M.aurora, -dt * .4, dt * (M.auroraAlvo > .8 ? .13 : .1)); const a = M.aurora, d = suave(.3, 1, a), e = suave(0, .55, a); U.aurora.value = a;
+      const antes = M.luzPos.clone(); M.luzPos.lerp(M.luzAlvo, 1 - Math.exp(-dt * 9)); M.luzVel = mix(M.luzVel, antes.distanceTo(M.luzPos) / Math.max(dt, .001), .2); U.luz.value.copy(M.luzPos); const treme = 1 + Math.sin(t * 11) * .03 + Math.sin(t * 6.3 + 1) * .045; U.forca.value += (M.forcaAlvo * mix(1, .3, d) - U.forca.value) * (1 - Math.exp(-dt * 3)); const f = U.forca.value * treme;
+      const junto = lim(M.luzPos.distanceTo(robin.centro) / 1.15, 0, 1); vela.position.copy(M.luzPos); vela.position.z += (1 - junto) * .7; vela.intensity = f * mix(1.5, 3.2, junto); lume.position.copy(M.luzPos); lume.material.opacity = Math.max(d * .85, Math.min(1, f)); lume.scale.setScalar(.62 * treme);
+      let soma = 0; const c = robin.centro; brasas.forEach((b, i) => { const k = b.userData.k = mix(b.userData.k, b.userData.aceso ? 1 : 0, 1 - Math.exp(-dt * 1.4)); soma += k; const g = t * (.24 + i * .05) + i * 1.571, raioB = .95 + .12 * Math.sin(t * .5 + i); const q = new V(c.x + Math.cos(g) * raioB, c.y + .32 + Math.sin(t * .6 + i * 2) * .22, c.z + Math.sin(g) * .75 - .1); b.position.lerp(q, 1 - Math.exp(-dt * (k > .9 ? 3 : 1.6))); b.material.opacity = k * .9 * mix(1, .45, d); }); brasaL.position.set(c.x - .7, c.y + .75, .9); brasaL.intensity = soma * .34 * (1 - d * .6);
+      astro.color.set('#8ea9ee').lerp(C('#ff9d5c'), e).lerp(C('#ffd49a'), d * .8); astro.intensity = mix(mix(.34 + M.revela * .5, 1.7, e), 3.3, d); const ps = new V(1.9, 3.2, -4.2).lerp(new V(3.6, 2.2, 3), d); astro.position.copy(ps).add(astro.target.position.set(.4, .2, 0)); astro.target.updateMatrixWorld();
+      hemi.color.set('#5f7cc8').lerp(C('#cfe0f5'), d); hemi.groundColor.set('#06090a').lerp(C('#5c5238'), d); hemi.intensity = mix(.1 + M.revela * .22 + soma * .035, 1.15, d); for (const [m, k] of mats) m.envMapIntensity = k * mix(.03 + soma * .012, .85, d); robin.brilhos.forEach(b => b.material.opacity = mix(.45, 1, d));
+      U.contra.value.set('#7d9cf0').lerp(C('#ffb070'), e).multiplyScalar(mix(.75 + M.revela * .6, 1.25, e)); U.nevoa.value.set('#060a13').lerp(C('#4a3a48'), e).lerp(C('#e2a873'), d); r.toneMappingExposure = mix(1.15, .98, d);
+      robin.atualizar(dt, destino, cam, foco);
+      deslocaAt.lerp(desloca, 1 - Math.exp(-dt * 2.6)); mola(at.pos, vel.pos, T.pos, rapidez, dt); mola(at.alvo, vel.alvo, T.alvo, rapidez, dt); { const x = Math.exp(-rapidez * dt), q = at.fov - T.fov, k = (vel.fov + q * rapidez) * dt; vel.fov = (vel.fov - k * rapidez) * x; at.fov = T.fov + (q + k) * x; }
+      const v = calmo ? 0 : 1, fino = lim(1.25 / cam.aspect, 1, 1.85); cam.position.copy(at.pos).sub(at.alvo).multiplyScalar(mix(1, fino, .75)).add(at.alvo); cam.position.x += (par.x * .16 + Math.sin(t * .21) * .05) * v; cam.position.y += (-par.y * .08 + Math.sin(t * .29 + 1) * .03) * v; cam.fov = at.fov; cam.setViewOffset(W, H, -deslocaAt.x * W, -deslocaAt.y * H, W, H); cam.lookAt(at.alvo); cam.updateMatrixWorld();
+      r.render(cena, cam);
+      if (dt > .03) lento++; else lento = Math.max(0, lento - .5); if (lento > 45 && dpr > .8) { dpr = Math.max(.75, dpr * .8); lento = 0; medir(); } },
+  };
+  Object.defineProperty(M, 'dpr', { get: () => dpr }); return M;
+}

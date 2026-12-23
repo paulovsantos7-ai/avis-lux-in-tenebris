@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AVIS: Lux in tenebris</title>
+<meta name="description" content="AVIS é um pássaro que mora no seu computador, guarda o que você pede e só age com a sua permissão.">
+<meta name="theme-color" content="#05080f"><link rel="icon" href="assets/icone.png">
+<link rel="preload" href="assets/fraunces.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="estilo.css">
+</head>
+<body data-ato="0">
+<canvas id="tela" aria-hidden="true"></canvas><div id="veu" aria-hidden="true"></div>
+<header><p class="marca">Avis</p><button id="som" type="button" aria-pressed="false">Ligar o som</button></header>
+<main>
+  <section id="fala" aria-live="polite"><h1></h1><p></p><div id="fecho" hidden>
+    <dl><dt>Já funciona</dt><dd>Robin em 3D no desktop, conversa local, memória, biblioteca de prompts, agenda e fila de operações.</dd><dt>Ainda não</dt><dd>Delegar a agentes externos, escolher modelos sozinho, e-mail e mensagens oficiais.</dd></dl>
+    <p class="nota">MVP 1.0, em desenvolvimento privado. Roda em Linux Mint com Godot, Python, SQLite e Ollama.</p><button type="button" id="denovo">Voltar ao escuro</button></div></section>
+  <button id="ave" type="button" aria-label="Acordar o Robin"></button>
+  <p id="dica" role="status"></p>
+  <nav id="roda" aria-label="O que o Robin sabe fazer" hidden>
+    <button type="button" data-v="conversa">Conversa</button><button type="button" data-v="prompts">Prompts</button><button type="button" data-v="operacao">Operação</button><button type="button" data-v="agenda">Agenda</button></nav>
+  <aside id="painel" aria-labelledby="ptitulo" hidden><button type="button" id="fechar">Fechar</button><h2 id="ptitulo" tabindex="-1"></h2><p class="sobre"></p><div id="corpo"></div></aside>
+  <div id="bilhete" role="alert" hidden></div>
+</main>
+<footer><nav id="atos" aria-label="Atos"><button type="button" data-a="1">Tenebrae</button><button type="button" data-a="2">Gestus</button><button type="button" data-a="3">Lux</button></nav>
+<p class="credito">Robin: “Eurasian Robin”, de Nestaeric (Sketchfab), CC Attribution, adaptado.</p></footer>
+<div id="carga" role="status"><i></i><span>Carregando a noite</span></div>
+<noscript>Esta experiência precisa de JavaScript e WebGL.</noscript>
+<script type="module" src="avis.js"></script>
+</body></html>
