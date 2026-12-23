@@ -2,7 +2,7 @@
 const el = (tag, props = {}, ...f) => { const o = Object.assign(document.createElement(tag), props); o.append(...f); return o; }, hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const raiz = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(x => x.length > 2 && !'que qual quais como meu minha para com uma dos das voce sabe sobre mim era foi quando onde lembra'.split(' ').includes(x)).map(x => x.slice(0, 5));
 const est = { nome: '', fatos: [], mandato: 'Organizar as pendências da semana' };
-const enviar = (rot, ph, f) => { const i = el('input', { type: 'text', placeholder: ph, autocomplete: 'off', maxLength: 120 }); i.setAttribute('aria-label', rot); const o = el('form', {}, i, el('button', { type: 'submit', textContent: 'Enviar' })); o.onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (v) { i.value = ''; f(v); } }; return o; };
+const enviar = (rot, ph, f) => { const i = el('input', { type: 'text', placeholder: ph, autocomplete: 'off', maxLength: 120 }); i.setAttribute('aria-label', rot); const o = el('form', {}, i, el('button', { type: 'submit', textContent: 'Enviar' })); o.onsubmit = e => { e.preventDefault(); const v = i.value.trim(); if (v) { i.value = ''; if (matchMedia('(pointer:coarse)').matches) i.blur(); f(v); o.parentElement.querySelector('.resposta')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }; return o; };
 
 const OPER = [
   ['Cético', 'Contestar a premissa antes de responder', 'Não concordar por cortesia; separar fato de opinião', 'Cada objeção traz uma evidência'],
@@ -20,7 +20,7 @@ export const vozes = {
       else { const q = raiz(v), a = est.fatos.map(f => [raiz(f.t).filter(x => q.includes(x)).length, f]).sort((a, b) => b[0] - a[0])[0]; if (a?.[0]) { r.textContent = `Você me disse às ${a[1].h}: “${a[1].t}”.`; api.celebrar(); } else if (/nome|chamo/i.test(v) && est.nome) { r.textContent = `Você pediu para eu chamar você de ${est.nome}.`; api.celebrar(); } else { r.textContent = 'Não tenho nada guardado sobre isso. Só guardo o que você pede.'; api.negar(); } } };
     const f = t => el('button', { type: 'button', textContent: t, onclick: () => ouvir(t) });
     c.replaceChildren(enviar('Fale com o Robin', 'Lembre que…', ouvir), el('div', { className: 'fichas' }, f('Lembre que a entrega é na sexta'), f('Quando é a entrega?'), f('Qual é a minha senha?')), r, l); lista(); if (est.nome) r.textContent = `Oi de novo, ${est.nome}.`;
-    return { sobre: 'Peça para ele lembrar de algo e depois pergunte. No AVIS, a memória fica no seu computador.' };
+    return { sobre: 'Peça para ele lembrar de algo e depois pergunte.' };
   },
   prompts(c, api) {
     const l = el('ul', { className: 'lista' }), det = el('div'), i = el('input', { type: 'search', placeholder: 'Buscar, por exemplo: decisão' }); i.setAttribute('aria-label', 'Buscar na biblioteca');
@@ -40,7 +40,7 @@ export const vozes = {
       const reg = []; let u = 0; c.replaceChildren(el('p', { className: 'resposta', textContent: est.mandato }), barra, st, canc); reg.push(['Autorizada por você', h]);
       const fim = (t, ok) => { reg.push([t, hora()]); const lista = () => el('ul', { className: 'lista' }, ...reg.map(([a, b]) => el('li', {}, a, el('small', { textContent: b })))); const pronto = () => c.replaceChildren(el('p', { className: 'resposta', textContent: ok ? 'Pronto. O aceite também é seu.' : 'Registrado.' }), lista(), el('div', { className: 'par' }, ...(ok ? [el('button', { type: 'button', className: 'acao', textContent: 'Aceitar', onclick: () => { reg.push(['Aceita por você', hora()]); ok = false; api.celebrar(); pronto(); } }), el('button', { type: 'button', className: 'vaga', textContent: 'Recusar', onclick: () => { reg.push(['Recusada por você', hora()]); ok = false; api.negar(); pronto(); } })] : [el('button', { type: 'button', className: 'acao', textContent: 'Novo mandato', onclick: inicio })]))); pronto(); api.acender('operacao'); };
       para = api.voar(k => { u = k; barra.style.setProperty('--k', k); }, () => fim('Executada', true)); };
-    inicio(); return { sobre: 'Ele pode discordar. Quem decide é você. Demonstração: no AVIS de hoje, a fila usa um executor de teste e a contestação é experimental.' };
+    inicio(); return { sobre: 'Ele pode discordar; quem decide é você. Demonstração: hoje a fila do AVIS usa um executor de teste.' };
   },
   agenda(c, api) {
     let seg = 10, id; const r = el('p', { className: 'resposta' }); r.setAttribute('role', 'status'); const tempos = el('div', { className: 'fichas' }, ...[5, 10, 30].map(s => { const b = el('button', { type: 'button', textContent: `em ${s} segundos`, onclick: () => { seg = s; [...tempos.children].forEach(x => x.setAttribute('aria-pressed', x === b)); } }); b.setAttribute('aria-pressed', s === seg); return b; }));

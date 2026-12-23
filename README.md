@@ -27,4 +27,4 @@ Créditos (modelos adaptados):
 - "tree broken mossy branch PBR photogrammetry Free", de ScanForgeFAB (Sketchfab), CC BY 4.0.
 - "Trees & Bushes", de Painkiller5555, CC BY 3.0.
 - Céu: Poly Haven (CC0). Three.js (MIT). Fontes: SIL OFL.
-- Papel de parede no filme: "mkavelashvili_georgia", do pacote mint-backgrounds-uma (Linux Mint).
+- Papel de parede no filme: "mkavelashvili_georgia", de Marita Kavelashvili (Licença Unsplash), via Linux Mint.

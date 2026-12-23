@@ -12,8 +12,8 @@
 <header><p class="marca">Avis</p><button id="som" type="button" aria-pressed="false">Ligar o som</button></header>
 <main>
   <section id="fala" aria-live="polite"><h1></h1><p></p><div id="fecho" hidden>
-    <p class="promessa">O futuro da inteligência também pode ser humano.</p><dl><dt>Já funciona</dt><dd>Robin em 3D no desktop, conversa local, memória, biblioteca de prompts, agenda e fila de operações.</dd><dt>Ainda não</dt><dd>Contestação sistemática, delegação a agentes externos, escolha automática de modelos, e-mail e mensagens oficiais.</dd></dl>
-    <p class="nota">MVP 1.0, em desenvolvimento privado. Roda em Linux Mint com Godot, Python, SQLite e Ollama.</p><div class="par"><a class="acao" id="convite" target="_blank" rel="noopener" href="https://github.com/paulovsantos7-ai/avis-lux-in-tenebris/issues/new?title=Quero%20conhecer%20o%20AVIS&amp;body=Conte%20como%20voc%C3%AA%20usaria%20o%20Robin%20no%20seu%20computador.%0A%0A%28Esta%20mensagem%20%C3%A9%20p%C3%BAblica.%20N%C3%A3o%20inclua%20dados%20pessoais.%29">Conheça antes de todo mundo</a><button type="button" class="vaga" id="rever">Ver no computador</button><button type="button" class="vaga" id="denovo">Voltar ao começo</button></div><p class="nota">O convite abre uma mensagem pública ao criador, no GitHub.</p></div></section>
+    <p class="promessa">O futuro da inteligência também pode ser humano.</p><details class="estado"><summary>O que já funciona hoje</summary><dl><dt>Já funciona</dt><dd>Robin em 3D no desktop, conversa local, memória, biblioteca de prompts, agenda e fila de operações.</dd><dt>Ainda não</dt><dd>Contestação sistemática, delegação a agentes externos, escolha automática de modelos, e-mail e mensagens oficiais.</dd></dl>
+    <p class="nota">MVP 1.0, em desenvolvimento privado. Roda em Linux Mint com Godot, Python, SQLite e Ollama.</p></details><div class="par"><a class="acao" id="convite" target="_blank" rel="noopener" href="https://github.com/paulovsantos7-ai/avis-lux-in-tenebris/issues/new?title=Quero%20conhecer%20o%20AVIS&amp;body=Conte%20como%20voc%C3%AA%20usaria%20o%20Robin%20no%20seu%20computador.%0A%0A%28Esta%20mensagem%20%C3%A9%20p%C3%BAblica.%20N%C3%A3o%20inclua%20dados%20pessoais.%29">Conheça antes de todo mundo</a><button type="button" class="vaga" id="rever">Ver no computador</button><button type="button" class="vaga" id="denovo">Voltar ao começo</button></div><p class="nota">O convite abre uma mensagem pública no GitHub e pede uma conta.</p></div></section>
   <button id="ave" type="button" aria-label="Acordar o Robin"></button>
   <p id="dica" role="status"></p>
   <nav id="roda" aria-label="O que o Robin sabe fazer" hidden>
@@ -23,7 +23,13 @@
   <div id="bilhete" role="alert" hidden></div>
 </main>
 <footer><nav id="atos" aria-label="Atos"><button type="button" data-a="1">Tenebrae</button><button type="button" data-a="2">Gestus</button><button type="button" data-a="3">Lux</button></nav>
-<p class="credito">Robin: <a href="https://sketchfab.com/nestaeric">Nestaeric</a>. Galho: <a href="https://sketchfab.com/3d-models/tree-broken-mossy-branch-pbr-photogrammetry-free-d49fb529bcef4e2fbc03c4f5dd96b08f">ScanForgeFAB</a>. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Árvores: Painkiller5555, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Todos adaptados.</p></footer>
+<button type="button" id="creditos" aria-haspopup="dialog">Créditos</button></footer>
+<dialog id="folha" aria-labelledby="ftitulo"><h2 id="ftitulo">Créditos</h2><ul>
+<li><a href="https://sketchfab.com/3d-models/eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57">Eurasian Robin (Free download)</a>, de <a href="https://sketchfab.com/Nestaeric">Nestaeric</a>. <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>. Adaptado: rig reduzido, texturas simplificadas, novos materiais.</li>
+<li><a href="https://sketchfab.com/3d-models/tree-broken-mossy-branch-pbr-photogrammetry-free-d49fb529bcef4e2fbc03c4f5dd96b08f">tree broken mossy branch PBR photogrammetry Free</a>, de <a href="https://sketchfab.com/ScanForgeFAB">ScanForgeFAB</a>. <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>. Adaptado: malha e texturas reduzidas.</li>
+<li><a href="https://www.blendswap.com/blends/view/78071">Trees &amp; Bushes pack</a>, de Painkiller5555. <a href="https://creativecommons.org/licenses/by/3.0/deed.pt-br">CC BY 3.0</a>. Adaptado: árvores convertidas em imagens.</li>
+<li>Céu: Poly Haven, CC0. Papel de parede no filme: <a href="https://unsplash.com/@maritafox">Marita Kavelashvili</a>, Licença Unsplash.</li>
+<li>Three.js, licença MIT. Fontes sob <a href="assets/Fraunces-OFL.txt">SIL Open Font License</a>.</li></ul><form method="dialog"><button>Fechar</button></form></dialog>
 <div id="carga" role="status"><i></i><span>Carregando a noite</span></div>
 <noscript>Esta experiência precisa de JavaScript e WebGL.</noscript>
 <script type="module" src="avis.js"></script>
