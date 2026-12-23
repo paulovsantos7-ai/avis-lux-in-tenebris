@@ -41,7 +41,7 @@ robin.aoBicar = n => { const q = M.naTela(robin.bico.getWorldPosition(new V())),
 robin.circuito = () => ({ pontos: (E.aberto ? [[-.35, .8, .5], [-.5, 1.05, -.9], [.5, 1.3, -1.7], [1.3, 1.1, -.7], [.9, .85, .5]] : [[-1.7, 1.25, .5], [-2.2, 1.5, -2.6], [.6, 1.9, -4.2], [2.7, 1.35, -1.9], [1.7, 1.05, .8]]).map(p => new V(...p)) }); robin.ocupado = () => E.ato !== 3 || !!E.aberto || E.roda || M.U.t.value - P.t < 6;
 
 // ponteiro
-const nada = e => e.preventDefault(), sobreAve = () => { const c = M.naTela(robin.centro), k = Math.max(48, .43 * M.porUnidade(M.cam.position.distanceTo(robin.centro))); return Math.hypot((P.x - c.x), (P.y - c.y)) / k; };
+const nada = e => e.preventDefault(), sobreAve = () => { const c = M.naTela(robin.centro), k = Math.max(B.classList.contains('toque') ? 66 : 48, .43 * M.porUnidade(M.cam.position.distanceTo(robin.centro))); return Math.hypot((P.x - c.x), (P.y - c.y)) / k; };
 const move = e => { const dx = e.clientX - P.x; P.x = e.clientX; P.y = e.clientY - (e.pointerType === 'touch' && !E.roda && !P.segurou ? 34 : 0); P.usado = true; P.t = M.U.t.value; P.moveu += Math.abs(dx); if (P.baixo) P.andou += Math.hypot(e.movementX || dx, e.movementY || 0);
   if (!P.orbita && Math.abs(dx) > 1.5 && sobreAve() < 1.05) { const d = Math.sign(dx); if (P.dir && d !== P.dir) { P.reversos++; P.desde = M.U.t.value; } P.dir = d; } robin.ocio = E.dormindo ? robin.ocio : 0; };
 const tela = $('#tela'), dedos = new Map(), orbita = v => { P.orbita = M.O.mao = v; };
