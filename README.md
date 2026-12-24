@@ -11,11 +11,11 @@ Experiência 3D interativa em três atos sobre o AVIS. Uma cena só; o visitante
 - Teclado: Tab até o Robin, Enter, setas e Esc. Fora do menu, as setas giram a câmera e + e - aproximam.
 
 Em Operação, ele contesta um mandato vago (regra fixa, de demonstração). Se a rede cair, a cena se cala e ele fica.
-No fim, nove capítulos apresentam o produto, em adaptações para o navegador. Um filme opcional de 6 s mostra o AVIS real (gravação da tela, sem montagem; só recorte). `assets/avis-desktop.mp4` só é baixado no ato Lux.
+No fim, nove capítulos apresentam o produto, em adaptações para o navegador.
 O convite final abre uma issue pública neste repositório.
 
 As janelas são um port vetorial das HUDs do AVIS (moldura, medalhas, flor e quatro temas), desenhado em canvas.
-**Registro ou demonstração:** "Registro real" marca o que veio das capturas de 23/12/2026 (conversa inicial e leitura de Mercurius, da qual se omitiram duas manchetes e uma tendência; a imagem as mostra). O resto é "Demonstração simulada": regras fixas, sem modelo de IA. "Ver o caso real" abre as seis capturas, reduzidas. Os originais ficam em `docs/references/`, fora do Git.
+**Registro ou demonstração:** "Registro real" marca o que veio das capturas de 23/12/2026 (conversa inicial e leitura de Mercurius, da qual se omitiram duas manchetes e uma tendência). O resto é "Demonstração simulada": regras fixas, sem modelo de IA.
 
 As demonstrações rodam na própria página: não falam com o AVIS instalado e nada é enviado nem guardado (só a preferência de som).
 
@@ -38,4 +38,4 @@ Créditos (modelos adaptados):
 - "Trees & Bushes", de Painkiller5555, CC BY 3.0.
 - Ninho: "Grease Pencil Nest" (Blend Swap, nº 83783), CC0, aliviado.
 - Céu: Poly Haven (CC0). Three.js (MIT). Fontes Fraunces, Noto Serif Display, Noto Serif e Open Sans: SIL OFL.
-- Papel de parede no filme e nas capturas: "mkavelashvili_georgia", de Marita Kavelashvili (Licença Unsplash), via Linux Mint.
+- Vale ao fundo na edição de Natal: "mkavelashvili_georgia", de Marita Kavelashvili (Licença Unsplash), via Linux Mint.

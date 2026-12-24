@@ -42,25 +42,15 @@ form:not([method]){display:flex;gap:10px;align-items:center;border-bottom:1.5px 
 #carga{position:fixed;inset:0;background:var(--noite);display:grid;place-content:center;justify-items:center;gap:16px;color:var(--apaga);z-index:20;transition:opacity 1.6s;font-size:15px}#carga i{width:10px;height:10px;border-radius:50%;background:var(--brasa);box-shadow:0 0 calc(10px + 60px*var(--k,0)) calc(2px + 14px*var(--k,0)) rgba(255,170,80,.55);transition:box-shadow .5s}#carga.fora{opacity:0;pointer-events:none}
 #som,#creditos{transition:color 1.5s}body[data-ato="3"]:not(.painel) #som,body[data-ato="3"]:not(.painel) #creditos{color:var(--papel);text-shadow:none}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01s!important;transition-duration:.01s!important}}
-
 /* quando a mata clareia, o texto vira tinta e os véus viram marfim */
 body.manha{--papel:#22322c;--apaga:#3b4c46;--brasa:#84420a;--fundo:247,241,228;--sombra:250,245,234;--inv:#fbf6ea}
 .marca,h1,#fala>p,#atos button,#som,#creditos{transition:color 1.6s}
 #fala.final{bottom:clamp(92px,13vh,130px)}#fala.final h1{font-size:clamp(64px,8.4vw,124px);line-height:.95;letter-spacing:-.035em}#fala.final>p{font:600 clamp(20px,1.8vw,26px)/1.3 Titulo,serif;margin-top:8px}.promessa{margin:-8px 0 20px}#fecho dl{font-size:15px}#fecho .par{margin-top:0}
 .manha :is(#dica,#roda button){background:rgba(var(--fundo),.8);border-radius:99px;text-shadow:none}#dica{padding:5px 14px}.manha #roda button{padding:10px 18px 12px}#fecho .par{flex-wrap:wrap}.acao{white-space:nowrap}.manha .fragmento{color:#33443c;text-shadow:0 0 18px #fbf5e8,0 0 6px #fbf5e8}
 .linha-nova{animation:nota 1.4s}.objecao{color:var(--brasa);font-weight:600;margin:-6px 0 16px}.objecao:empty{display:none}
-
-/* o filme: mesma névoa, outra floresta */
-#cinema{position:fixed;inset:0;z-index:3;opacity:0;transition:opacity 1.2s;background:#e9ebe6}#cinema.vista{opacity:1}#filme{display:block;width:100%;height:100%;object-fit:cover;object-position:40% 60%}
-#cinema p{position:absolute;left:var(--m);top:clamp(84px,14vh,150px);max-width:13em;font:600 clamp(28px,3.3vw,50px)/1.1 Titulo,serif;letter-spacing:-.015em;color:#1d2c27;text-shadow:0 0 22px rgba(236,239,234,.85);opacity:0;transition:opacity .45s;text-wrap:balance}#cinema p.vista{opacity:1}#cinema p.fim{left:43%}
-#pular{position:absolute;right:var(--m);bottom:max(20px,env(safe-area-inset-bottom));color:#f6f1e4;text-shadow:0 1px 8px #0c1c17;z-index:1}
-body.cinema :is(#som,#creditos,#dica){visibility:hidden}body.cinema #atos button{color:#f6f1e4;text-shadow:0 1px 8px #0c1c17}body.cinema #atos button::after{background:#ffc98a}body.cinema #atos button::before{background:rgba(246,241,228,.4)}
-@media(max-aspect-ratio:1/1){#filme{position:absolute;top:50%;translate:0 -46%;height:auto;aspect-ratio:.97;max-height:62vh;object-position:16.9% 50%;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}#cinema p,#cinema p.fim{top:84px;left:var(--m)}#pular{color:#22322c;text-shadow:none}body.cinema #atos button{color:#22322c;text-shadow:none}body.cinema #atos button::after{background:#84420a}body.cinema #atos button::before{background:rgba(34,50,44,.25)}}
-
 /* créditos: discretos, completos e a um toque */
 #folha{margin:auto;width:min(520px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;border:0;border-radius:18px;padding:26px 28px;background:#f7f1e4;color:#22322c;font-size:15px;line-height:1.45}#folha::backdrop{background:rgba(16,24,40,.45)}#folha h2{font:600 28px/1.1 Titulo,serif;margin-bottom:14px}#folha ul{list-style:none;padding:0}#folha li{padding:10px 0;border-top:1px solid rgba(34,50,44,.16)}#folha a{color:#84420a;text-underline-offset:3px}#folha button{margin-top:14px;padding:12px 22px;border-radius:99px;background:#22322c;color:#fbf6ea;font-weight:600}
 .estado summary{cursor:pointer;font-weight:600;color:var(--brasa);padding:6px 0;font-size:15px}.estado .nota{margin:10px 0 0}.estado{margin-bottom:16px}
-
 /* celular em pé: quatro zonas que não se tocam (topo, cena, contexto, atos) */
 @media (max-width:760px) and (max-aspect-ratio:6/5){
 :root{--m:16px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--nav:calc(46px + var(--sb));--kb:0px}
@@ -87,17 +77,15 @@ body.teclado footer{opacity:0;pointer-events:none}body.teclado .sobre{display:no
 /* desfecho */
 #fala.final{width:auto;right:var(--m);bottom:calc(var(--nav) + 8px);max-height:50vh;max-height:50dvh;overflow:auto;overscroll-behavior:contain}#fala.final h1{font-size:36px}#fala.final>p{font-size:14.5px;margin-top:3px}#fecho{margin-top:6px}.promessa{display:none}#fecho dl{font-size:12px;line-height:1.35}#fecho .nota,.estado .nota{font-size:11.5px;margin:4px 0 0}.estado{margin-bottom:6px}.estado summary{font-size:12.5px;min-height:40px;display:flex;align-items:center;padding:0}.estado summary::after{content:"+";margin-left:7px}.estado[open] summary::after{content:"−"}
 body.fim .marca{visibility:hidden}body[data-ato="3"]:not(.painel) #veu::after{background:linear-gradient(0deg,rgba(var(--fundo),.9) 38%,transparent 60%)}
-#cinema p,#cinema p.fim{top:calc(var(--st) + 56px);font-size:21px}#pular{bottom:var(--sb);min-height:46px}
 #folha{padding:18px;font-size:12.5px}#folha h2{font-size:20px}
 }
 @supports (-webkit-touch-callout:none){input{font-size:16px!important}} /* abaixo disso o iOS amplia a página */
 /* celular deitado */
-@media (max-height:480px) and (min-aspect-ratio:6/5){body{font-size:13px}header{top:0;height:42px}footer{bottom:0;height:42px}#atos button{height:40px;padding:8px 10px 0 0;min-width:64px;font-size:11.5px}#atos button::before,#atos button::after{top:6px}#som,#creditos{font-size:11.5px;min-height:42px}h1{font-size:21px}#fala{bottom:50px;width:42vw}#fala>p{font-size:12.5px}#painel{width:44vw;max-height:calc(100dvh - 88px)}#painel h2{font-size:22px}.sobre{font-size:12px;margin:2px 0 8px}#roda button{font-size:13px;padding:6px 12px}.manha #roda button{padding:6px 12px}#roda button:nth-child(1){top:-82px}#roda button:nth-child(3){top:84px}#roda button:nth-child(2){left:104px}#roda button:nth-child(4){left:-104px}#dica{font-size:12px}#fala.final{bottom:44px;max-height:calc(100dvh - 88px);overflow:auto}#fala.final h1{font-size:36px}#fala.final>p{font-size:14px}.promessa{display:none}#fecho{margin-top:6px}#bilhete{font-size:22px;top:48px}.fragmento{font-size:14px}#cinema p{font-size:22px;top:48px}}
+@media (max-height:480px) and (min-aspect-ratio:6/5){body{font-size:13px}header{top:0;height:42px}footer{bottom:0;height:42px}#atos button{height:40px;padding:8px 10px 0 0;min-width:64px;font-size:11.5px}#atos button::before,#atos button::after{top:6px}#som,#creditos{font-size:11.5px;min-height:42px}h1{font-size:21px}#fala{bottom:50px;width:42vw}#fala>p{font-size:12.5px}#painel{width:44vw;max-height:calc(100dvh - 88px)}#painel h2{font-size:22px}.sobre{font-size:12px;margin:2px 0 8px}#roda button{font-size:13px;padding:6px 12px}.manha #roda button{padding:6px 12px}#roda button:nth-child(1){top:-82px}#roda button:nth-child(3){top:84px}#roda button:nth-child(2){left:104px}#roda button:nth-child(4){left:-104px}#dica{font-size:12px}#fala.final{bottom:44px;max-height:calc(100dvh - 88px);overflow:auto}#fala.final h1{font-size:36px}#fala.final>p{font-size:14px}.promessa{display:none}#fecho{margin-top:6px}#bilhete{font-size:22px;top:48px}.fragmento{font-size:14px}}
 
 #saltar{position:fixed;right:var(--m);top:clamp(64px,10vh,92px);z-index:4;font-size:15px}#clarao{position:fixed;inset:0;z-index:3;background:#dfe6dc;opacity:0;pointer-events:none;transition:opacity .45s}#clarao.vista{opacity:1}
 @media (max-width:760px) and (max-aspect-ratio:6/5){#saltar{top:calc(var(--st) + 44px);font-size:12px}}
 #bilhete .vaga{display:inline-block;font:600 15px Texto,sans-serif;margin:12px 10px 0}#capitulos button{color:var(--papel)}#painel .par2{font-size:.94em;margin-top:10px}
-
 /* ---------- as HUDs do AVIS: moldura em canvas (src/hud.js), texto e controles aqui, com as medidas do original ---------- */
 @font-face{font-family:HudTitulo;src:url(assets/hud-titulo.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:HudSerifa;src:url(assets/hud-serifa.woff2) format("woff2");font-weight:400;font-display:swap}
@@ -144,15 +132,13 @@ body.pergunta :is(#fala,#dica){opacity:0!important;visibility:hidden}
 /* a maré do estilo: sai do Robin e atravessa a mata uma única vez */
 .mare{position:fixed;z-index:2;width:240vmax;height:240vmax;margin:-120vmax;border-radius:50%;pointer-events:none;animation:mare 2.2s cubic-bezier(.25,.4,.3,1) forwards;-webkit-mask-image:radial-gradient(closest-side,transparent 30%,#000 62%,#000 78%,transparent);mask-image:radial-gradient(closest-side,transparent 30%,#000 62%,#000 78%,transparent)}@keyframes mare{from{transform:scale(.02);opacity:1}60%{opacity:.9}to{transform:scale(1);opacity:0}}
 .mare.original{background:radial-gradient(closest-side,transparent 60%,rgba(92,214,245,.35) 70%,rgba(205,168,106,.5) 74%,transparent)}.mare.fabula{background:radial-gradient(circle,#2f1b38 21%,transparent 23%) 0 0/16px 16px,radial-gradient(circle,#c22f1d 15%,transparent 17%) 8px 8px/16px 16px,#ffd58a}.mare.cyanotypia{background:repeating-linear-gradient(172deg,rgba(211,232,244,.75) 0 1px,transparent 1px 7px),#15487f}.mare.somnium{background:radial-gradient(closest-side,transparent 40%,#ffe8c9 62%,#cfc0ea 74%,#4b356e)}
-/* caso real */
-#caso{margin:auto;width:min(980px,calc(100vw - 24px));max-height:86vh;overflow:auto;border:0;border-radius:18px;padding:26px 28px;background:#f7f1e4;color:#22322c;font-size:15px}#caso::backdrop{background:rgba(16,24,40,.55)}#caso h2{font:600 28px/1.1 Titulo,serif;margin-bottom:6px}#caso figure{margin:18px 0 0}#caso img{display:block;width:100%;height:auto;border-radius:8px}#caso figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin-top:6px}#caso figcaption button{color:#84420a;font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:4px 0}#caso form button{margin-top:16px;padding:12px 22px;border-radius:99px;background:#22322c;color:#fbf6ea;font-weight:600}
 /* celular em pé: ele em cima, a janela embaixo com a ponta voltada para ele */
 @media (max-width:760px) and (max-aspect-ratio:6/5){
 #painel,#mercurius,body.dupla #painel,body.amplo:not(.dupla) #painel{left:8px;right:8px;width:auto;margin:0;top:auto;bottom:calc(max(var(--nav),var(--kb)) + 4px);height:min(56vh,440px);height:min(56dvh,440px);max-height:none;padding:32px 18px 14px;background:none;border-radius:0;gap:6px}#painel:is(:hover,:active),#painel:has(:is(input,button):focus){background:none}
 #painel h2,.hud .topo h2{padding:0;font-size:22px}.glifo,#fechar{position:relative;top:auto;width:38px;height:38px;min-height:0;padding:0;margin:-6px 0}#hcresce{display:none}.abas button{font-size:11.5px}.regra{display:none!important}
 .hud .sobre{font-size:11.5px;margin:0}#corpo,.cartas{font-size:13.5px}.hud input{font-size:14px}.hud form .cartao{min-height:40px}.hud .fichas button,.atalhos button{min-height:32px}.hud .par{margin-top:4px}.verbete span{font-size:16px}.verbete small{font-size:12.5px}.glifo::after{content:"";position:absolute;inset:-3px}
 #pergunta{bottom:calc(var(--nav) + 10px)}#pergunta button{padding-top:7px;padding-bottom:7px}#pergunta kbd{display:none}
-body.teclado #painel{height:calc(var(--vh,60vh)*.6);max-height:none}body.teclado .abas{display:none}#caso{padding:18px;font-size:13px}#caso h2{font-size:20px}#caso figcaption button{min-height:40px}}
+body.teclado #painel{height:calc(var(--vh,60vh)*.6);max-height:none}body.teclado .abas{display:none}}
 @media (hover:none){#pergunta kbd{display:none}}
 /* baixo e largo: a janela ao lado, solta, como no original */
 @media (max-height:599px) and (min-aspect-ratio:6/5){#painel,#mercurius,body.amplo #painel{left:auto!important;right:var(--m);margin:0;top:40px;width:min(436px,56vw)!important;height:calc(100vh - 78px);height:calc(100dvh - 78px);max-height:none;padding:30px 20px 12px;gap:4px}.regra{display:none!important}#pergunta{bottom:44px;gap:4px}#pergunta ol{grid-template-columns:auto auto}#pergunta li{margin-left:6px!important}}
